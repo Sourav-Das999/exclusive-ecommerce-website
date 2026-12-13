@@ -93,6 +93,12 @@ export default function CheckoutPage() {
     setIsLoaded(true);
   }, []);
 
+  useEffect(() => {
+    if (orderPlaced) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [orderPlaced]);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
@@ -187,11 +193,11 @@ export default function CheckoutPage() {
 
     setErrorMessage("");
     setOrderPlaced(newOrder);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 pt-12 pb-24">
-      {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
         className="text-sm text-gray-500 mb-14 flex flex-wrap items-center gap-2.5"
@@ -285,7 +291,6 @@ export default function CheckoutPage() {
             onSubmit={handlePlaceOrder}
             className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start"
           >
-            {/* Left Column: Billing Form */}
             <div className="lg:col-span-6 space-y-6">
               <div>
                 <label
@@ -425,9 +430,7 @@ export default function CheckoutPage() {
               </label>
             </div>
 
-            {/* Right Column: Order Summary, Payment & Coupon */}
             <div className="lg:col-span-6 lg:max-w-[470px] w-full space-y-7 pt-1">
-              {/* Items List */}
               <div className="space-y-6">
                 {isLoaded &&
                   cartItems.map((item, idx) => {
@@ -457,7 +460,6 @@ export default function CheckoutPage() {
                   })}
               </div>
 
-              {/* Totals Breakdown */}
               <div className="space-y-4 pt-2">
                 <div className="flex items-center justify-between text-base text-black pb-4 border-b border-gray-300">
                   <span>Subtotal:</span>
@@ -484,7 +486,6 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* Payment Method Radio Group */}
               <div className="space-y-5 pt-1">
                 <div className="flex items-center justify-between gap-4">
                   <label className="flex items-center gap-3.5 cursor-pointer select-none">
@@ -529,7 +530,6 @@ export default function CheckoutPage() {
                 </label>
               </div>
 
-              {/* Coupon Row */}
               <div className="space-y-2 pt-1">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                   <input
@@ -552,7 +552,6 @@ export default function CheckoutPage() {
                 )}
               </div>
 
-              {/* Place Order CTA */}
               <div className="pt-1">
                 <button
                   type="submit"

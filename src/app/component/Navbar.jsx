@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import { allProducts } from "../../data/products";
 
+const CART_STORAGE_KEY = "exclusive_cart";
+const WISHLIST_STORAGE_KEY = "exclusive_wishlist";
+
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
@@ -26,10 +29,40 @@ export default function Navbar() {
   const mobileNavRef = useRef(null);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
+  const [wishlistCount, setWishlistCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const syncCartCount = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+      const list = Array.isArray(raw) ? raw : [];
+      const totalQty = list.reduce(
+        (sum, item) => sum + Number(item.qty || 1),
+        0,
+      );
+      setCartCount(totalQty);
+    } catch (err) {
+      console.error("Failed to read cart count:", err);
+      setCartCount(0);
+    }
+  };
+
+  const syncWishlistCount = () => {
+    try {
+      const raw = JSON.parse(
+        localStorage.getItem(WISHLIST_STORAGE_KEY) || "[]",
+      );
+      const list = Array.isArray(raw) ? raw : [];
+      setWishlistCount(list.length);
+    } catch (err) {
+      console.error("Failed to read wishlist count:", err);
+      setWishlistCount(0);
+    }
+  };
 
   useEffect(() => {
     const syncAuthState = () => {
@@ -42,13 +75,41 @@ export default function Navbar() {
       }
     };
 
+    const handleStorageChange = (e) => {
+      if (!e || !e.key) {
+        syncAuthState();
+        syncCartCount();
+        syncWishlistCount();
+        return;
+      }
+      if (
+        e.key === "exclusive_is_logged_in" ||
+        e.key === "exclusive_user"
+      ) {
+        syncAuthState();
+      }
+      if (e.key === CART_STORAGE_KEY) {
+        syncCartCount();
+      }
+      if (e.key === WISHLIST_STORAGE_KEY) {
+        syncWishlistCount();
+      }
+    };
+
     syncAuthState();
+    syncCartCount();
+    syncWishlistCount();
+
     window.addEventListener("auth-change", syncAuthState);
-    window.addEventListener("storage", syncAuthState);
+    window.addEventListener("cart-change", syncCartCount);
+    window.addEventListener("wishlist-change", syncWishlistCount);
+    window.addEventListener("storage", handleStorageChange);
 
     return () => {
       window.removeEventListener("auth-change", syncAuthState);
-      window.removeEventListener("storage", syncAuthState);
+      window.removeEventListener("cart-change", syncCartCount);
+      window.removeEventListener("wishlist-change", syncWishlistCount);
+      window.removeEventListener("storage", handleStorageChange);
     };
   }, []);
 
@@ -90,6 +151,8 @@ export default function Navbar() {
     setIsMobileMenuOpen(false);
     setShowSuggestions(false);
     setIsAccountOpen(false);
+    syncCartCount();
+    syncWishlistCount();
   }, [pathname]);
 
   useEffect(() => {
@@ -223,7 +286,7 @@ export default function Navbar() {
         </nav>
 
         {/* Right Actions + Right Dropdown Button */}
-        <div className="flex items-center gap-3 sm:gap-5">
+        <div className="flex items-center gap-3.5 sm:gap-5">
           {/* Desktop Search */}
           <div ref={searchBoxRef} className="relative hidden sm:block">
             <form
@@ -302,17 +365,27 @@ export default function Navbar() {
           <Link
             href="/wishlist"
             aria-label="Wishlist"
-            className="hover:text-[#DB4444] hover:scale-105 transition"
+            className="relative hover:text-[#DB4444] hover:scale-105 transition"
           >
             <Heart className="w-5 h-5" />
+            {wishlistCount > 0 && (
+              <span className="-top-2 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-[#DB4444] text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                {wishlistCount > 99 ? "99+" : wishlistCount}
+              </span>
+            )}
           </Link>
 
           <Link
             href="/cart"
             aria-label="Cart"
-            className="hover:text-[#DB4444] hover:scale-105 transition"
+            className="relative hover:text-[#DB4444] hover:scale-105 transition"
           >
             <ShoppingCart className="w-5 h-5" />
+            {cartCount > 0 && (
+              <span className="-top-2 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-[#DB4444] text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
           </Link>
 
           {isLoggedIn && (

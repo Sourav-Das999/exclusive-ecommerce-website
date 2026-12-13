@@ -14,7 +14,7 @@ export default function ProductCard({ product }) {
   const syncWishlistStatus = () => {
     try {
       const raw = JSON.parse(
-        localStorage.getItem(WISHLIST_STORAGE_KEY) || "[]"
+        localStorage.getItem(WISHLIST_STORAGE_KEY) || "[]",
       );
       const list = Array.isArray(raw) ? raw : [];
       setIsWishlisted(list.some((item) => item.id === product.id));
@@ -39,7 +39,7 @@ export default function ProductCard({ product }) {
 
     try {
       const raw = JSON.parse(
-        localStorage.getItem(WISHLIST_STORAGE_KEY) || "[]"
+        localStorage.getItem(WISHLIST_STORAGE_KEY) || "[]",
       );
       const list = Array.isArray(raw) ? raw : [];
       const exists = list.some((item) => item.id === product.id);
@@ -72,7 +72,7 @@ export default function ProductCard({ product }) {
 
     try {
       const existing = JSON.parse(
-        localStorage.getItem(CART_STORAGE_KEY) || "[]"
+        localStorage.getItem(CART_STORAGE_KEY) || "[]",
       );
       const list = Array.isArray(existing) ? existing : [];
       const index = list.findIndex((item) => item.id === product.id);
@@ -101,16 +101,14 @@ export default function ProductCard({ product }) {
 
   return (
     <div className="group transition-all duration-300 ease-out hover:-translate-y-1.5">
-      {/* Image Box */}
-      <div className="relative bg-[#F5F5F5] h-64 rounded flex items-center justify-center p-6 overflow-hidden transition-shadow duration-300 group-hover:shadow-md">
+      <div className="relative bg-[#F5F5F5] h-64 rounded flex flex-col items-center justify-center p-6 overflow-hidden transition-shadow duration-300 group-hover:shadow-md">
         {product.discount && (
-          <span className="absolute top-3 left-3 bg-[#DB4444] text-white text-xs px-3 py-1 rounded z-10 transition-transform duration-300 group-hover:scale-105">
+          <span className="absolute top-3 left-3 bg-[#DB4444] text-white text-xs px-3 py-1 rounded z-10 transition-transform duration-300 group-hover:scale-105 pointer-events-none">
             -{product.discount}%
           </span>
         )}
 
-        {/* Top Right Icons */}
-        <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
+        <div className="absolute top-3 right-3 flex flex-col gap-2 z-20">
           <button
             type="button"
             onClick={handleToggleWishlist}
@@ -136,23 +134,27 @@ export default function ProductCard({ product }) {
           </Link>
         </div>
 
-        <img
-          src={product.image}
-          alt={product.title}
-          className="max-h-40 object-contain transition-transform duration-500 ease-out group-hover:scale-110"
-        />
+        <Link
+          href={`/products/${product.id}`}
+          aria-label={product.title}
+          className="w-full h-full flex items-center justify-center"
+        >
+          <img
+            src={product.image}
+            alt={product.title}
+            className="max-h-40 object-contain transition-transform duration-500 ease-out group-hover:scale-110 cursor-pointer"
+          />
+        </Link>
 
-        {/* Add To Cart Hover Button */}
         <button
           type="button"
           onClick={handleAddToCart}
-          className="absolute bottom-0 left-0 w-full bg-black text-white text-sm py-2.5 translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out hover:bg-[#DB4444] cursor-pointer"
+          className="hidden md:block absolute bottom-0 left-0 w-full bg-black text-white text-sm py-2.5 z-20 translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out hover:bg-[#DB4444] cursor-pointer"
         >
           {addedNotice ? "Added!" : "Add To Cart"}
         </button>
       </div>
 
-      {/* Product Info */}
       <div className="mt-3 space-y-1.5">
         <Link
           href={`/products/${product.id}`}
@@ -183,6 +185,14 @@ export default function ProductCard({ product }) {
             ({product.reviews})
           </span>
         </div>
+
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          className="md:hidden mt-2 w-full bg-black text-white text-xs font-medium py-2 rounded transition-colors duration-200 hover:bg-[#DB4444] active:scale-[0.99] cursor-pointer"
+        >
+          {addedNotice ? "Added!" : "Add To Cart"}
+        </button>
       </div>
     </div>
   );
